@@ -1,0 +1,85 @@
+type: vertical-stack
+cards:
+  # --- HEADER & GLOBAL STATUS CARD ---
+  - type: entities
+    title: 🌦️ Irrigation Controller
+    show_header_toggle: false
+    state_color: true
+    entities:
+      - entity: text_sensor.irrigation_system_state
+        name: Current System State
+      - entity: sensor.outdoor_rain_gauge_precipitation_today
+        name: Rain Measured Today
+      - type: section
+      - entity: number.seasonal_adjust_percent
+        name: Seasonal Adjust Factor
+        icon: mdi:weather-sunny-alert
+
+  # --- DYNAMIC TRIGGER BUTTONS ---
+  - type: horizontal-stack
+    cards:
+      - type: button
+        entity: button.start_irrigation_cycle
+        name: Start Cycle
+        icon: mdi:play-circle
+        icon_color: green
+        tap_action:
+          action: call-service
+          service: button.press
+          target:
+            entity_id: button.start_irrigation_cycle
+      - type: button
+        entity: button.suspend_abort_irrigation
+        name: Suspend / Abort
+        icon: mdi:stop-circle
+        icon_color: red
+        tap_action:
+          action: call-service
+          service: button.press
+          target:
+            entity_id: button.suspend_abort_irrigation
+
+  # --- INDEPENDENT ZONE RUNTIME SLIDERS ---
+  - type: entities
+    title: ⏱️ Base Zone Durations (Minutes)
+    show_header_toggle: false
+    entities:
+      - entity: number.zone_1_base_duration
+        name: Zone 1 (Lawn)
+      - entity: number.zone_2_base_duration
+        name: Zone 2 (Shrubs)
+      - entity: number.zone_3_base_duration
+        name: Zone 3 (Drip Line)
+      - entity: number.zone_4_base_duration
+        name: Zone 4 (Vegetables)
+      - entity: number.zone_5_base_duration
+        name: Zone 5 (Flower Beds)
+      - entity: number.zone_6_base_duration
+        name: Zone 6 (Potted Plants)
+      - entity: number.zone_7_base_duration
+        name: Zone 7 (Trees)
+      - entity: number.zone_8_base_duration
+        name: Zone 8 (Backyard)
+
+  # --- HARDWARE RELAY MONITOR (DIAGNOSTICS) ---
+  - type: entities
+    title: 🎛️ Valve Hardware Status
+    show_header_toggle: false
+    state_color: true
+    entities:
+      - entity: switch.zone_1_valve
+        name: Valve 1 Status
+      - entity: switch.zone_2_valve
+        name: Valve 2 Status
+      - entity: switch.zone_3_valve
+        name: Valve 3 Status
+      - entity: switch.zone_4_valve
+        name: Valve 4 Status
+      - entity: switch.zone_5_valve
+        name: Valve 5 Status
+      - entity: switch.zone_6_valve
+        name: Valve 6 Status
+      - entity: switch.zone_7_valve
+        name: Valve 7 Status
+      - entity: switch.zone_8_valve
+        name: Valve 8 Status

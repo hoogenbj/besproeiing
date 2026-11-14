@@ -1,0 +1,273 @@
+esphome:
+  name: garden-irrigation-controller
+  comment: "ESP32 8-Zone Sequential Irrigation Controller (Mains/Pumpless Layout)"
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+wifi:
+  ssid: "YOUR_WIFI_SSID"
+  password: "YOUR_WIFI_PASSWORD"
+
+api:
+
+ota:
+  - platform: esphome
+
+# ----------------------------------------------------------------------
+# 1. HARDWARE OUTPUT DEFINITIONS (VALVES ONLY)
+# ----------------------------------------------------------------------
+switch:
+  - platform: gpio
+    name: "Zone 1 Valve"
+    id: valve_z1
+    pin: GPIO13
+    restore_mode: ALWAYS_OFF
+    interlocking: &zone_interlock [valve_z1, valve_z2, valve_z3, valve_z4, valve_z5, valve_z6, valve_z7, valve_z8]
+
+  - platform: gpio
+    name: "Zone 2 Valve"
+    id: valve_z2
+    pin: GPIO12
+    restore_mode: ALWAYS_OFF
+    interlocking: *zone_interlock
+
+  - platform: gpio
+    name: "Zone 3 Valve"
+    id: valve_z3
+    pin: GPIO14
+    restore_mode: ALWAYS_OFF
+    interlocking: *zone_interlock
+
+  - platform: gpio
+    name: "Zone 4 Valve"
+    id: valve_z4
+    pin: GPIO27
+    restore_mode: ALWAYS_OFF
+    interlocking: *zone_interlock
+
+  - platform: gpio
+    name: "Zone 5 Valve"
+    id: valve_z5
+    pin: GPIO26
+    restore_mode: ALWAYS_OFF
+    interlocking: *zone_interlock
+
+  - platform: gpio
+    name: "Zone 6 Valve"
+    id: valve_z6
+    pin: GPIO25
+    restore_mode: ALWAYS_OFF
+    interlocking: *zone_interlock
+
+  - platform: gpio
+    name: "Zone 7 Valve"
+    id: valve_z7
+    pin: GPIO33
+    restore_mode: ALWAYS_OFF
+    interlocking: *zone_interlock
+
+  - platform: gpio
+    name: "Zone 8 Valve"
+    id: valve_z8
+    pin: GPIO32
+    restore_mode: ALWAYS_OFF
+    interlocking: *zone_interlock
+
+# ----------------------------------------------------------------------
+# 2. HOME ASSISTANT TUNING ENTITIES
+# ----------------------------------------------------------------------
+number:
+  - platform: template
+    name: "Seasonal Adjust Percent"
+    id: seasonal_percentage
+    optimistic: true
+    min_value: 0
+    max_value: 100
+    step: 5
+    initial_value: 100
+    icon: "mdi:weather-sunny"
+
+  # Base Zone Durations in minutes
+  - platform: template
+    name: "Zone 1 Base Duration"
+    id: base_time_z1
+    optimistic: true
+    min_value: 1
+    max_value: 60
+    step: 1
+    initial_value: 15
+
+  - platform: template
+    name: "Zone 2 Base Duration"
+    id: base_time_z2
+    optimistic: true
+    min_value: 1
+    max_value: 60
+    step: 1
+    initial_value: 15
+
+  - platform: template
+    name: "Zone 3 Base Duration"
+    id: base_time_z3
+    optimistic: true
+    min_value: 1
+    max_value: 60
+    step: 1
+    initial_value: 20
+
+  - platform: template
+    name: "Zone 4 Base Duration"
+    id: base_time_z4
+    optimistic: true
+    min_value: 1
+    max_value: 60
+    step: 1
+    initial_value: 20
+
+  - platform: template
+    name: "Zone 5 Base Duration"
+    id: base_time_z5
+    optimistic: true
+    min_value: 1
+    max_value: 60
+    step: 1
+    initial_value: 10
+
+  - platform: template
+    name: "Zone 6 Base Duration"
+    id: base_time_z6
+    optimistic: true
+    min_value: 1
+    max_value: 60
+    step: 1
+    initial_value: 10
+
+  - platform: template
+    name: "Zone 7 Base Duration"
+    id: base_time_z7
+    optimistic: true
+    min_value: 1
+    max_value: 60
+    step: 1
+    initial_value: 30
+
+  - platform: template
+    name: "Zone 8 Base Duration"
+    id: base_time_z8
+    optimistic: true
+    min_value: 1
+    max_value: 60
+    step: 1
+    initial_value: 30
+
+text_sensor:
+  - platform: template
+    name: "Irrigation System State"
+    id: irrigation_state
+    icon: "mdi:state-machine"
+
+# ----------------------------------------------------------------------
+# 3. INTERACTIVE STATE MACHINE SCRIPT
+# ----------------------------------------------------------------------
+script:
+  - id: global_shutdown
+    mode: restart
+    then:
+      - text_sensor.template.publish: id: irrigation_state, state: "Standby (Idle)"
+      - switch.turn_off: valve_z1
+      - switch.turn_off: valve_z2
+      - switch.turn_off: valve_z3
+      - switch.turn_off: valve_z4
+      - switch.turn_off: valve_z5
+      - switch.turn_off: valve_z6
+      - switch.turn_off: valve_z7
+      - switch.turn_off: valve_z8
+      - script.stop: run_irrigation_cycle
+
+  - id: run_irrigation_cycle
+    mode: queued
+    max_runs: 1
+    then:
+      - text_sensor.template.publish: id: irrigation_state, state: "Calculating Scaled Durations"
+
+      # --- ZONE 1 STATE ---
+      - text_sensor.template.publish: id: irrigation_state, state: "Zone 1 Active"
+      - switch.turn_on: valve_z1
+      - delay: !lambda |-
+          return (id(base_time_z1).state * 60.0 * (id(seasonal_percentage).state / 100.0)) * 1000;
+      - switch.turn_off: valve_z1
+      - delay: 1s # Minimal inter-zone delay to manage mains pressure drops smoothly
+
+      # --- ZONE 2 STATE ---
+      - text_sensor.template.publish: id: irrigation_state, state: "Zone 2 Active"
+      - switch.turn_on: valve_z2
+      - delay: !lambda |-
+          return (id(base_time_z2).state * 60.0 * (id(seasonal_percentage).state / 100.0)) * 1000;
+      - switch.turn_off: valve_z2
+      - delay: 1s
+
+      # --- ZONE 3 STATE ---
+      - text_sensor.template.publish: id: irrigation_state, state: "Zone 3 Active"
+      - switch.turn_on: valve_z3
+      - delay: !lambda |-
+          return (id(base_time_z3).state * 60.0 * (id(seasonal_percentage).state / 100.0)) * 1000;
+      - switch.turn_off: valve_z3
+      - delay: 1s
+
+      # --- ZONE 4 STATE ---
+      - text_sensor.template.publish: id: irrigation_state, state: "Zone 4 Active"
+      - switch.turn_on: valve_z4
+      - delay: !lambda |-
+          return (id(base_time_z4).state * 60.0 * (id(seasonal_percentage).state / 100.0)) * 1000;
+      - switch.turn_off: valve_z4
+      - delay: 1s
+
+      # --- ZONE 5 STATE ---
+      - text_sensor.template.publish: id: irrigation_state, state: "Zone 5 Active"
+      - switch.turn_on: valve_z5
+      - delay: !lambda |-
+          return (id(base_time_z5).state * 60.0 * (id(seasonal_percentage).state / 100.0)) * 1000;
+      - switch.turn_off: valve_z5
+      - delay: 1s
+
+      # --- ZONE 6 STATE ---
+      - text_sensor.template.publish: id: irrigation_state, state: "Zone 6 Active"
+      - switch.turn_on: valve_z6
+      - delay: !lambda |-
+          return (id(base_time_z6).state * 60.0 * (id(seasonal_percentage).state / 100.0)) * 1000;
+      - switch.turn_off: valve_z6
+      - delay: 1s
+
+      # --- ZONE 7 STATE ---
+      - text_sensor.template.publish: id: irrigation_state, state: "Zone 7 Active"
+      - switch.turn_on: valve_z7
+      - delay: !lambda |-
+          return (id(base_time_z7).state * 60.0 * (id(seasonal_percentage).state / 100.0)) * 1000;
+      - switch.turn_off: valve_z7
+      - delay: 1s
+
+      # --- ZONE 8 STATE ---
+      - text_sensor.template.publish: id: irrigation_state, state: "Zone 8 Active"
+      - switch.turn_on: valve_z8
+      - delay: !lambda |-
+          return (id(base_time_z8).state * 60.0 * (id(seasonal_percentage).state / 100.0)) * 1000;
+      - switch.turn_off: valve_z8
+
+      # --- END CYCLE ---
+      - text_sensor.template.publish: id: irrigation_state, state: "Standby (Cycle Complete)"
+
+button:
+  - platform: template
+    name: "Start Irrigation Cycle"
+    icon: "mdi:play-circle-outline"
+    on_press:
+      - script.execute: run_irrigation_cycle
+
+  - platform: template
+    name: "Suspend / Abort Irrigation"
+    icon: "mdi:stop-circle-outline"
+    on_press:
+      - script.execute: global_shutdown
