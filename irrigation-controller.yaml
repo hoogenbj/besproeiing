@@ -15,9 +15,12 @@ wifi:
     password: "Ls72ri7NoBJS"
 
 api:
+  encryption:
+    key: !secret garden_irrigation_controller__encryption_key
 
 ota:
   - platform: esphome
+    encryption:
 
 # ----------------------------------------------------------------------
 # 1. HARDWARE OUTPUT DEFINITIONS (ACTIVE-LOW OPTO-ISOLATED RELAYS)
