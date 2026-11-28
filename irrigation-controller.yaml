@@ -3,13 +3,16 @@ esphome:
   comment: "ESP32 8-Zone Sequential Irrigation Controller (Mains/Pumpless Layout)"
 
 esp32:
-  board: esp32dev
+  variant: esp32
   framework:
-    type: arduino
+    type: esp-idf
 
 wifi:
-  ssid: "YOUR_WIFI_SSID"
-  password: "YOUR_WIFI_PASSWORD"
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: Irrigation Fallback Hotspot
+    password: "Ls72ri7NoBJS"
 
 api:
 
@@ -17,64 +20,88 @@ ota:
   - platform: esphome
 
 # ----------------------------------------------------------------------
-# 1. HARDWARE OUTPUT DEFINITIONS (VALVES ONLY)
+# 1. HARDWARE OUTPUT DEFINITIONS (ACTIVE-LOW OPTO-ISOLATED RELAYS)
 # ----------------------------------------------------------------------
 switch:
   - platform: gpio
     name: "Zone 1 Valve"
     id: valve_z1
-    pin: GPIO13
+    pin:
+      number: GPIO13
+      inverted: true
     restore_mode: ALWAYS_OFF
-    interlocking: &zone_interlock [valve_z1, valve_z2, valve_z3, valve_z4, valve_z5, valve_z6, valve_z7, valve_z8]
+    interlock: &zone_interlock [valve_z1, valve_z2, valve_z3, valve_z4, valve_z5, valve_z6, valve_z7, valve_z8]
+    interlock_wait_time: 100ms
 
   - platform: gpio
     name: "Zone 2 Valve"
     id: valve_z2
-    pin: GPIO12
+    pin:
+      number: GPIO18 # Moved from GPIO12 to avoid boot strapping issues
+      inverted: true
     restore_mode: ALWAYS_OFF
-    interlocking: *zone_interlock
+    interlock: *zone_interlock
+    interlock_wait_time: 100ms
 
   - platform: gpio
     name: "Zone 3 Valve"
     id: valve_z3
-    pin: GPIO14
+    pin:
+      number: GPIO14
+      inverted: true
     restore_mode: ALWAYS_OFF
-    interlocking: *zone_interlock
+    interlock: *zone_interlock
+    interlock_wait_time: 100ms
 
   - platform: gpio
     name: "Zone 4 Valve"
     id: valve_z4
-    pin: GPIO27
+    pin:
+      number: GPIO27
+      inverted: true
     restore_mode: ALWAYS_OFF
-    interlocking: *zone_interlock
+    interlock: *zone_interlock
+    interlock_wait_time: 100ms
 
   - platform: gpio
     name: "Zone 5 Valve"
     id: valve_z5
-    pin: GPIO26
+    pin:
+      number: GPIO26
+      inverted: true
     restore_mode: ALWAYS_OFF
-    interlocking: *zone_interlock
+    interlock: *zone_interlock
+    interlock_wait_time: 100ms
 
   - platform: gpio
     name: "Zone 6 Valve"
     id: valve_z6
-    pin: GPIO25
+    pin:
+      number: GPIO25
+      inverted: true
     restore_mode: ALWAYS_OFF
-    interlocking: *zone_interlock
+    interlock: *zone_interlock
+    interlock_wait_time: 100ms
 
   - platform: gpio
     name: "Zone 7 Valve"
     id: valve_z7
-    pin: GPIO33
+    pin:
+      number: GPIO33
+      inverted: true
     restore_mode: ALWAYS_OFF
-    interlocking: *zone_interlock
+    interlock: *zone_interlock
+    interlock_wait_time: 100ms
 
   - platform: gpio
     name: "Zone 8 Valve"
     id: valve_z8
-    pin: GPIO32
+    pin:
+      number: GPIO32
+      inverted: true
     restore_mode: ALWAYS_OFF
-    interlocking: *zone_interlock
+    interlock: *zone_interlock
+    interlock_wait_time: 100ms
 
 # ----------------------------------------------------------------------
 # 2. HOME ASSISTANT TUNING ENTITIES
@@ -176,7 +203,9 @@ script:
   - id: global_shutdown
     mode: restart
     then:
-      - text_sensor.template.publish: id: irrigation_state, state: "Standby (Idle)"
+      - text_sensor.template.publish:
+          id: irrigation_state
+          state: "Standby (Idle)"
       - switch.turn_off: valve_z1
       - switch.turn_off: valve_z2
       - switch.turn_off: valve_z3
@@ -191,18 +220,24 @@ script:
     mode: queued
     max_runs: 1
     then:
-      - text_sensor.template.publish: id: irrigation_state, state: "Calculating Scaled Durations"
+      - text_sensor.template.publish:
+          id: irrigation_state
+          state: "Calculating Scaled Durations"
 
       # --- ZONE 1 STATE ---
-      - text_sensor.template.publish: id: irrigation_state, state: "Zone 1 Active"
+      - text_sensor.template.publish:
+          id: irrigation_state
+          state: "Zone 1 Active"
       - switch.turn_on: valve_z1
       - delay: !lambda |-
           return (id(base_time_z1).state * 60.0 * (id(seasonal_percentage).state / 100.0)) * 1000;
       - switch.turn_off: valve_z1
-      - delay: 1s # Minimal inter-zone delay to manage mains pressure drops smoothly
+      - delay: 1s
 
       # --- ZONE 2 STATE ---
-      - text_sensor.template.publish: id: irrigation_state, state: "Zone 2 Active"
+      - text_sensor.template.publish:
+          id: irrigation_state
+          state: "Zone 2 Active"
       - switch.turn_on: valve_z2
       - delay: !lambda |-
           return (id(base_time_z2).state * 60.0 * (id(seasonal_percentage).state / 100.0)) * 1000;
@@ -210,7 +245,9 @@ script:
       - delay: 1s
 
       # --- ZONE 3 STATE ---
-      - text_sensor.template.publish: id: irrigation_state, state: "Zone 3 Active"
+      - text_sensor.template.publish:
+          id: irrigation_state
+          state: "Zone 3 Active"
       - switch.turn_on: valve_z3
       - delay: !lambda |-
           return (id(base_time_z3).state * 60.0 * (id(seasonal_percentage).state / 100.0)) * 1000;
@@ -218,7 +255,9 @@ script:
       - delay: 1s
 
       # --- ZONE 4 STATE ---
-      - text_sensor.template.publish: id: irrigation_state, state: "Zone 4 Active"
+      - text_sensor.template.publish:
+          id: irrigation_state
+          state: "Zone 4 Active"
       - switch.turn_on: valve_z4
       - delay: !lambda |-
           return (id(base_time_z4).state * 60.0 * (id(seasonal_percentage).state / 100.0)) * 1000;
@@ -226,7 +265,9 @@ script:
       - delay: 1s
 
       # --- ZONE 5 STATE ---
-      - text_sensor.template.publish: id: irrigation_state, state: "Zone 5 Active"
+      - text_sensor.template.publish:
+          id: irrigation_state
+          state: "Zone 5 Active"
       - switch.turn_on: valve_z5
       - delay: !lambda |-
           return (id(base_time_z5).state * 60.0 * (id(seasonal_percentage).state / 100.0)) * 1000;
@@ -234,7 +275,9 @@ script:
       - delay: 1s
 
       # --- ZONE 6 STATE ---
-      - text_sensor.template.publish: id: irrigation_state, state: "Zone 6 Active"
+      - text_sensor.template.publish:
+          id: irrigation_state
+          state: "Zone 6 Active"
       - switch.turn_on: valve_z6
       - delay: !lambda |-
           return (id(base_time_z6).state * 60.0 * (id(seasonal_percentage).state / 100.0)) * 1000;
@@ -242,7 +285,9 @@ script:
       - delay: 1s
 
       # --- ZONE 7 STATE ---
-      - text_sensor.template.publish: id: irrigation_state, state: "Zone 7 Active"
+      - text_sensor.template.publish:
+          id: irrigation_state
+          state: "Zone 7 Active"
       - switch.turn_on: valve_z7
       - delay: !lambda |-
           return (id(base_time_z7).state * 60.0 * (id(seasonal_percentage).state / 100.0)) * 1000;
@@ -250,14 +295,18 @@ script:
       - delay: 1s
 
       # --- ZONE 8 STATE ---
-      - text_sensor.template.publish: id: irrigation_state, state: "Zone 8 Active"
+      - text_sensor.template.publish:
+          id: irrigation_state
+          state: "Zone 8 Active"
       - switch.turn_on: valve_z8
       - delay: !lambda |-
           return (id(base_time_z8).state * 60.0 * (id(seasonal_percentage).state / 100.0)) * 1000;
       - switch.turn_off: valve_z8
 
       # --- END CYCLE ---
-      - text_sensor.template.publish: id: irrigation_state, state: "Standby (Cycle Complete)"
+      - text_sensor.template.publish:
+          id: irrigation_state
+          state: "Standby (Cycle Complete)"
 
 button:
   - platform: template

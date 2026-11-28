@@ -1,0 +1,23 @@
+stateDiagram-v2
+    [*] --> Standby : ESP32 Boot / Connect Wi-Fi
+
+    Standby --> CalculateDurations : HA "Start Cycle" Command
+    Standby --> ManualWatering : HA "Manual Trigger" Override
+
+    CalculateDurations --> Zone1_Active : Load Base Times & Seasonal %
+
+    state Sequential_Irrigation {
+        Zone1_Active --> Zone2_Active : Zone 1 Scaled Timer Done
+        Zone2_Active --> Zone3_Active : Zone 2 Scaled Timer Done
+        Zone3_Active --> Zone4_Active : Zone 3 Scaled Timer Done
+        Zone4_Active --> Zone5_Active : Zone 4 Scaled Timer Done
+        Zone5_Active --> Zone6_Active : Zone 5 Scaled Timer Done
+        Zone6_Active --> Zone7_Active : Zone 6 Scaled Timer Done
+        Zone7_Active --> Zone8_Active : Zone 7 Scaled Timer Done
+    }
+
+    Zone8_Active --> Standby : Zone 8 Scaled Timer Done / Cycle Complete
+
+    %% Network Interrupts
+    Sequential_Irrigation --> Standby : HA "Suspend / Rain Abort" Command
+    ManualWatering --> Standby : Stop Command / Local Timeout
