@@ -14,6 +14,8 @@ views:
                 entities:
                   - entity: sensor.garden_irrigation_controller_irrigation_system_state
                     name: Current System State
+                  - entity: sensor.garden_irrigation_controller_zone_time_remaining
+                    name: Time Left in Current Zone
                   - entity: sensor.reenmeter_total_daily_rain
                     name: Rain Measured Today
                   - type: section
