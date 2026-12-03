@@ -23,7 +23,7 @@ ota:
     encryption:
 
 # ----------------------------------------------------------------------
-# 1. HARDWARE OUTPUT DEFINITIONS (ACTIVE-LOW OPTO-ISOLATED RELAYS)
+# 1. HARDWARE OUTPUT DEFINITIONS (ACTIVE-HIGH RELAYS)
 # ----------------------------------------------------------------------
 switch:
   - platform: gpio
@@ -99,8 +99,25 @@ switch:
     interlock_wait_time: 100ms
 
 # ----------------------------------------------------------------------
-# 2. HOME ASSISTANT TUNING ENTITIES
+# 2. HOME ASSISTANT TUNING ENTITIES & SENSORS
 # ----------------------------------------------------------------------
+globals:
+  - id: zone_seconds_left
+    type: int
+    restore_value: no
+    initial_value: '0'
+
+sensor:
+  - platform: template
+    name: "Zone Time Remaining"
+    id: zone_time_remaining
+    unit_of_measurement: "s"
+    device_class: duration
+    icon: "mdi:timer-sand"
+    update_interval: 1s
+    lambda: |-
+      return id(zone_seconds_left);
+
 number:
   - platform: template
     name: "Seasonal Adjust Percent"
@@ -192,12 +209,22 @@ text_sensor:
     icon: "mdi:state-machine"
 
 # ----------------------------------------------------------------------
-# 3. INTERACTIVE STATE MACHINE SCRIPT
+# 3. COUNTDOWN TIMER & INTERACTIVE STATE MACHINE SCRIPT
 # ----------------------------------------------------------------------
+interval:
+  - interval: 1s
+    then:
+      - if:
+          condition:
+            lambda: 'return id(zone_seconds_left) > 0;'
+          then:
+            - lambda: 'id(zone_seconds_left) -= 1;'
+
 script:
   - id: global_shutdown
     mode: restart
     then:
+      - lambda: 'id(zone_seconds_left) = 0;'
       - text_sensor.template.publish:
           id: irrigation_state
           state: "Standby (Idle)"
@@ -223,9 +250,11 @@ script:
       - text_sensor.template.publish:
           id: irrigation_state
           state: "Zone 1 Active"
+      - lambda: |-
+          id(zone_seconds_left) = (int)(id(base_time_z1).state * 60.0 * (id(seasonal_percentage).state / 100.0));
       - switch.turn_on: valve_z1
       - delay: !lambda |-
-          return (id(base_time_z1).state * 60.0 * (id(seasonal_percentage).state / 100.0)) * 1000;
+          return id(zone_seconds_left) * 1000;
       - switch.turn_off: valve_z1
       - delay: 1s
 
@@ -233,9 +262,11 @@ script:
       - text_sensor.template.publish:
           id: irrigation_state
           state: "Zone 2 Active"
+      - lambda: |-
+          id(zone_seconds_left) = (int)(id(base_time_z2).state * 60.0 * (id(seasonal_percentage).state / 100.0));
       - switch.turn_on: valve_z2
       - delay: !lambda |-
-          return (id(base_time_z2).state * 60.0 * (id(seasonal_percentage).state / 100.0)) * 1000;
+          return id(zone_seconds_left) * 1000;
       - switch.turn_off: valve_z2
       - delay: 1s
 
@@ -243,9 +274,11 @@ script:
       - text_sensor.template.publish:
           id: irrigation_state
           state: "Zone 3 Active"
+      - lambda: |-
+          id(zone_seconds_left) = (int)(id(base_time_z3).state * 60.0 * (id(seasonal_percentage).state / 100.0));
       - switch.turn_on: valve_z3
       - delay: !lambda |-
-          return (id(base_time_z3).state * 60.0 * (id(seasonal_percentage).state / 100.0)) * 1000;
+          return id(zone_seconds_left) * 1000;
       - switch.turn_off: valve_z3
       - delay: 1s
 
@@ -253,9 +286,11 @@ script:
       - text_sensor.template.publish:
           id: irrigation_state
           state: "Zone 4 Active"
+      - lambda: |-
+          id(zone_seconds_left) = (int)(id(base_time_z4).state * 60.0 * (id(seasonal_percentage).state / 100.0));
       - switch.turn_on: valve_z4
       - delay: !lambda |-
-          return (id(base_time_z4).state * 60.0 * (id(seasonal_percentage).state / 100.0)) * 1000;
+          return id(zone_seconds_left) * 1000;
       - switch.turn_off: valve_z4
       - delay: 1s
 
@@ -263,9 +298,11 @@ script:
       - text_sensor.template.publish:
           id: irrigation_state
           state: "Zone 5 Active"
+      - lambda: |-
+          id(zone_seconds_left) = (int)(id(base_time_z5).state * 60.0 * (id(seasonal_percentage).state / 100.0));
       - switch.turn_on: valve_z5
       - delay: !lambda |-
-          return (id(base_time_z5).state * 60.0 * (id(seasonal_percentage).state / 100.0)) * 1000;
+          return id(zone_seconds_left) * 1000;
       - switch.turn_off: valve_z5
       - delay: 1s
 
@@ -273,9 +310,11 @@ script:
       - text_sensor.template.publish:
           id: irrigation_state
           state: "Zone 6 Active"
+      - lambda: |-
+          id(zone_seconds_left) = (int)(id(base_time_z6).state * 60.0 * (id(seasonal_percentage).state / 100.0));
       - switch.turn_on: valve_z6
       - delay: !lambda |-
-          return (id(base_time_z6).state * 60.0 * (id(seasonal_percentage).state / 100.0)) * 1000;
+          return id(zone_seconds_left) * 1000;
       - switch.turn_off: valve_z6
       - delay: 1s
 
@@ -283,9 +322,11 @@ script:
       - text_sensor.template.publish:
           id: irrigation_state
           state: "Zone 7 Active"
+      - lambda: |-
+          id(zone_seconds_left) = (int)(id(base_time_z7).state * 60.0 * (id(seasonal_percentage).state / 100.0));
       - switch.turn_on: valve_z7
       - delay: !lambda |-
-          return (id(base_time_z7).state * 60.0 * (id(seasonal_percentage).state / 100.0)) * 1000;
+          return id(zone_seconds_left) * 1000;
       - switch.turn_off: valve_z7
       - delay: 1s
 
@@ -293,12 +334,15 @@ script:
       - text_sensor.template.publish:
           id: irrigation_state
           state: "Zone 8 Active"
+      - lambda: |-
+          id(zone_seconds_left) = (int)(id(base_time_z8).state * 60.0 * (id(seasonal_percentage).state / 100.0));
       - switch.turn_on: valve_z8
       - delay: !lambda |-
-          return (id(base_time_z8).state * 60.0 * (id(seasonal_percentage).state / 100.0)) * 1000;
+          return id(zone_seconds_left) * 1000;
       - switch.turn_off: valve_z8
 
       # --- END CYCLE ---
+      - lambda: 'id(zone_seconds_left) = 0;'
       - text_sensor.template.publish:
           id: irrigation_state
           state: "Standby (Cycle Complete)"
