@@ -31,7 +31,6 @@ switch:
     id: valve_z1
     pin:
       number: GPIO13
-      inverted: true
     restore_mode: ALWAYS_OFF
     interlock: &zone_interlock [valve_z1, valve_z2, valve_z3, valve_z4, valve_z5, valve_z6, valve_z7, valve_z8]
     interlock_wait_time: 100ms
@@ -40,8 +39,7 @@ switch:
     name: "Zone 2 Valve"
     id: valve_z2
     pin:
-      number: GPIO18 # Moved from GPIO12 to avoid boot strapping issues
-      inverted: true
+      number: GPIO14 # Moved from GPIO12 to avoid boot strapping issues
     restore_mode: ALWAYS_OFF
     interlock: *zone_interlock
     interlock_wait_time: 100ms
@@ -50,8 +48,7 @@ switch:
     name: "Zone 3 Valve"
     id: valve_z3
     pin:
-      number: GPIO14
-      inverted: true
+      number: GPIO27
     restore_mode: ALWAYS_OFF
     interlock: *zone_interlock
     interlock_wait_time: 100ms
@@ -60,8 +57,7 @@ switch:
     name: "Zone 4 Valve"
     id: valve_z4
     pin:
-      number: GPIO27
-      inverted: true
+      number: GPIO26
     restore_mode: ALWAYS_OFF
     interlock: *zone_interlock
     interlock_wait_time: 100ms
@@ -70,8 +66,7 @@ switch:
     name: "Zone 5 Valve"
     id: valve_z5
     pin:
-      number: GPIO26
-      inverted: true
+      number: GPIO23
     restore_mode: ALWAYS_OFF
     interlock: *zone_interlock
     interlock_wait_time: 100ms
@@ -80,8 +75,7 @@ switch:
     name: "Zone 6 Valve"
     id: valve_z6
     pin:
-      number: GPIO25
-      inverted: true
+      number: GPIO22
     restore_mode: ALWAYS_OFF
     interlock: *zone_interlock
     interlock_wait_time: 100ms
@@ -90,8 +84,7 @@ switch:
     name: "Zone 7 Valve"
     id: valve_z7
     pin:
-      number: GPIO33
-      inverted: true
+      number: GPIO21
     restore_mode: ALWAYS_OFF
     interlock: *zone_interlock
     interlock_wait_time: 100ms
@@ -100,8 +93,7 @@ switch:
     name: "Zone 8 Valve"
     id: valve_z8
     pin:
-      number: GPIO32
-      inverted: true
+      number: GPIO19
     restore_mode: ALWAYS_OFF
     interlock: *zone_interlock
     interlock_wait_time: 100ms
