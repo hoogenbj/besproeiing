@@ -1,47 +1,45 @@
-- id: daily_garden_irrigation_control
-  alias: "Garden Irrigation: Daily Run & Rain Protection"
-  description: "Triggers the 8-zone ESP32 cycle every morning unless precipitation threshold limits are met, or interrupts it if rain begins mid-cycle."
-  trigger:
-    # 1. Scheduled primary start trigger
-    - platform: time
-      at: "06:00:00"
-      id: scheduled_time
-    # 2. Live rain gauge safety interrupt trigger
-    - platform: numeric_state
-      entity_id: sensor.outdoor_rain_gauge_precipitation_today
-      above: 5.0
-      id: rain_threshold_breached
-  condition: []
-  action:
-    - choose:
-        # --- PATHWAY A: MORNING SCHEDULE CHECK ---
-        - conditions:
-            - condition: trigger
-              id: scheduled_time
-            # Ensure it hasn't already rained more than 5mm today
-            - condition: numeric_state
-              entity_id: sensor.outdoor_rain_gauge_precipitation_today
-              below: 5.0
-          sequence:
-            - service: button.press
-              target:
-                entity_id: button.start_irrigation_cycle
+alias: "Garden Irrigation: Daily Run & Rain Protection"
+description: "Triggers the 8-zone ESP32 cycle every evening unless precipitation threshold limits are met, or interrupts it if rain begins mid-cycle."
+mode: single
+triggers:
+  - trigger: time
+    at: "19:30:00"
+    id: scheduled_time
+  - trigger: numeric_state
+    entity_id: sensor.reenmeter_total_daily_rain
+    above: 5.0
+    id: rain_threshold_breached
+conditions: []
+actions:
+  - choose:
+      # --- PATHWAY A: SCHEDULE CHECK ---
+      - conditions:
+          - condition: trigger
+            id: scheduled_time
+          - condition: numeric_state
+            entity_id: sensor.rainfall_last_24_hours
+            below: 5.01
+        sequence:
+          - action: button.press
+            target:
+              entity_id: button.garden_irrigation_controller_start_irrigation_cycle
 
-        # --- PATHWAY B: MID-CYCLE RAIN SUSPENSION ---
-        - conditions:
-            - condition: trigger
-              id: rain_threshold_breached
-            # Only suspend if the ESP32 is currently active running zones
-            - condition: not
-              conditions:
-                - condition: state
-                  entity_id: text_sensor.irrigation_system_state
-                  state: "Standby (Idle)"
-          sequence:
-            - service: button.press
-              target:
-                entity_id: button.suspend_abort_irrigation
-            - service: notify.persistent_notification
-              data:
-                title: "Irrigation Suspended"
-                message: "Rainfall exceeded 5mm during operation. Manifold shutdown command transmitted successfully."
+      # --- PATHWAY B: MID-CYCLE RAIN SUSPENSION ---
+      - conditions:
+          - condition: trigger
+            id: rain_threshold_breached
+          - condition: not
+            conditions:
+              - condition: state
+                entity_id: sensor.garden_irrigation_controller_irrigation_system_state
+                state:
+                  - "Standby (Idle)"
+                  - "Standby (Cycle Complete)"
+        sequence:
+          - action: button.press
+            target:
+              entity_id: button.garden_irrigation_controller_suspend_abort_irrigation
+          - action: notify.persistent_notification
+            data:
+              title: "Irrigation Suspended"
+              message: "Rainfall exceeded 5mm during operation. Manifold shutdown command transmitted successfully."

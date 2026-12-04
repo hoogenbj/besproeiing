@@ -1,6 +1,12 @@
 esphome:
   name: garden-irrigation-controller
   comment: "ESP32 8-Zone Sequential Irrigation Controller (Mains/Pumpless Layout)"
+  on_boot:
+    priority: -100
+    then:
+      - text_sensor.template.publish:
+          id: irrigation_state
+          state: "Standby (Idle)"
 
 esp32:
   variant: esp32
@@ -107,17 +113,6 @@ globals:
     restore_value: no
     initial_value: '0'
 
-sensor:
-  - platform: template
-    name: "Zone Time Remaining"
-    id: zone_time_remaining
-    unit_of_measurement: "s"
-    device_class: duration
-    icon: "mdi:timer-sand"
-    update_interval: 1s
-    lambda: |-
-      return id(zone_seconds_left);
-
 number:
   - platform: template
     name: "Seasonal Adjust Percent"
@@ -134,7 +129,7 @@ number:
     name: "Zone 1 Base Duration"
     id: base_time_z1
     optimistic: true
-    min_value: 1
+    min_value: 0
     max_value: 60
     step: 1
     initial_value: 15
@@ -143,7 +138,7 @@ number:
     name: "Zone 2 Base Duration"
     id: base_time_z2
     optimistic: true
-    min_value: 1
+    min_value: 0
     max_value: 60
     step: 1
     initial_value: 15
@@ -152,7 +147,7 @@ number:
     name: "Zone 3 Base Duration"
     id: base_time_z3
     optimistic: true
-    min_value: 1
+    min_value: 0
     max_value: 60
     step: 1
     initial_value: 20
@@ -161,7 +156,7 @@ number:
     name: "Zone 4 Base Duration"
     id: base_time_z4
     optimistic: true
-    min_value: 1
+    min_value: 0
     max_value: 60
     step: 1
     initial_value: 20
@@ -170,7 +165,7 @@ number:
     name: "Zone 5 Base Duration"
     id: base_time_z5
     optimistic: true
-    min_value: 1
+    min_value: 0
     max_value: 60
     step: 1
     initial_value: 10
@@ -179,7 +174,7 @@ number:
     name: "Zone 6 Base Duration"
     id: base_time_z6
     optimistic: true
-    min_value: 1
+    min_value: 0
     max_value: 60
     step: 1
     initial_value: 10
@@ -188,7 +183,7 @@ number:
     name: "Zone 7 Base Duration"
     id: base_time_z7
     optimistic: true
-    min_value: 1
+    min_value: 0
     max_value: 60
     step: 1
     initial_value: 30
@@ -197,7 +192,7 @@ number:
     name: "Zone 8 Base Duration"
     id: base_time_z8
     optimistic: true
-    min_value: 1
+    min_value: 0
     max_value: 60
     step: 1
     initial_value: 30
@@ -207,6 +202,19 @@ text_sensor:
     name: "Irrigation System State"
     id: irrigation_state
     icon: "mdi:state-machine"
+
+  - platform: template
+    name: "Zone Time Remaining"
+    id: zone_time_remaining
+    icon: "mdi:timer-sand"
+    update_interval: 1s
+    lambda: |-
+      int total_secs = id(zone_seconds_left);
+      int mins = total_secs / 60;
+      int secs = total_secs % 60;
+      char buf[16];
+      snprintf(buf, sizeof(buf), "%02d:%02d", mins, secs);
+      return {buf};
 
 # ----------------------------------------------------------------------
 # 3. COUNTDOWN TIMER & INTERACTIVE STATE MACHINE SCRIPT
