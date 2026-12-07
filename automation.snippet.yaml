@@ -1,7 +1,7 @@
 alias: 'Garden Irrigation: Daily Run & Rain Protection'
 description: >-
-  Triggers the 8-zone ESP32 cycle every evening unless precipitation threshold
-  limits are met, or interrupts it if rain begins mid-cycle.
+  Triggers the 8-zone ESP32 cycle based on Specific Days or Every Nth Day
+  unless precipitation limits are met, or interrupts if rain begins mid-cycle.
 triggers:
   - trigger: time
     at: input_datetime.irrigation_start_time
@@ -14,20 +14,60 @@ triggers:
 conditions: []
 actions:
   - choose:
+      # 1. SPECIFIC DAYS MODE
       - conditions:
           - condition: trigger
             id: scheduled_time
+          - condition: state
+            entity_id: input_select.irrigation_schedule_mode
+            state: Specific Days
+          - condition: numeric_state
+            entity_id: sensor.reenmeter_rainfall_last_24_hours
+            below: 5.01
           - condition: template
             value_template: >-
-              {% set today = now().strftime('%A') | lower %} {{
-              is_state('input_boolean.irrigation_' ~ today, 'on') }}
-          - condition: numeric_state
-            entity_id: sensor.rainfall_last_24_hours
-            below: 5.01
+              {% set today = now().strftime('%A') | lower %}
+              {{ is_state('input_boolean.irrigation_' ~ today, 'on') }}
         sequence:
           - action: button.press
             target:
               entity_id: button.garden_irrigation_controller_start_irrigation_cycle
+
+      # 2. EVERY NTH DAY MODE (Runs at scheduled time to advance/reset cycle)
+      - conditions:
+          - condition: trigger
+            id: scheduled_time
+          - condition: state
+            entity_id: input_select.irrigation_schedule_mode
+            state: Every Nth Day
+        sequence:
+          - if:
+              - condition: numeric_state
+                entity_id: input_number.irrigation_cycle_day
+                below: 2 # True when Cycle Day is 1
+            then:
+              # Only water if below rain threshold
+              - if:
+                  - condition: numeric_state
+                    entity_id: sensor.reenmeter_rainfall_last_24_hours
+                    below: 5.01
+                then:
+                  - action: button.press
+                    target:
+                      entity_id: button.garden_irrigation_controller_start_irrigation_cycle
+                  # Reset counter to the interval (e.g., 3) for tomorrow
+                  - action: input_number.set_value
+                    target:
+                      entity_id: input_number.irrigation_cycle_day
+                    data:
+                      value: "{{ states('input_number.irrigation_day_interval') | int(1) }}"
+            else:
+              # Not Day 1 yet: count down by 1 for tomorrow
+              - action: input_number.decrement
+                target:
+                  entity_id: input_number.irrigation_cycle_day
+
+      # 3. MID-CYCLE RAIN INTERRUPT
       - conditions:
           - condition: trigger
             id: rain_threshold_breached

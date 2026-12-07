@@ -16,9 +16,12 @@ views:
                     name: Current System State
                   - entity: sensor.garden_irrigation_controller_zone_time_remaining
                     name: Time Left in Current Zone
-                  - entity: sensor.reenmeter_total_daily_rain
-                    name: Rain Measured Today
+                  - entity: sensor.reenmeter_rainfall_last_24_hours
+                    name: Rain Measured 24hrs
                   - type: section
+                  - entity: input_select.irrigation_schedule_mode
+                    name: Schedule Mode
+                    icon: mdi:calendar-sync
                   - entity: input_datetime.irrigation_start_time
                     name: Scheduled Start Time
                     icon: mdi:clock-outline
@@ -28,46 +31,68 @@ views:
                   - entity: number.garden_irrigation_controller_seasonal_adjust_percent
                     name: Seasonal Adjust Factor
                     icon: mdi:weather-sunny-alert
-              - type: glance
-                title: 📅 Active Watering Days
-                show_state: false
-                columns: 7
-                entities:
-                  - entity: input_boolean.irrigation_monday
-                    name: Mon
-                    icon: mdi:alpha-m-circle
-                    tap_action:
-                      action: toggle
-                  - entity: input_boolean.irrigation_tuesday
-                    name: Tue
-                    icon: mdi:alpha-t-circle
-                    tap_action:
-                      action: toggle
-                  - entity: input_boolean.irrigation_wednesday
-                    name: Wed
-                    icon: mdi:alpha-w-circle
-                    tap_action:
-                      action: toggle
-                  - entity: input_boolean.irrigation_thursday
-                    name: Thu
-                    icon: mdi:alpha-t-circle-outline
-                    tap_action:
-                      action: toggle
-                  - entity: input_boolean.irrigation_friday
-                    name: Fri
-                    icon: mdi:alpha-f-circle
-                    tap_action:
-                      action: toggle
-                  - entity: input_boolean.irrigation_saturday
-                    name: Sat
-                    icon: mdi:alpha-s-circle
-                    tap_action:
-                      action: toggle
-                  - entity: input_boolean.irrigation_sunday
-                    name: Sun
-                    icon: mdi:alpha-s-circle-outline
-                    tap_action:
-                      action: toggle
+              - type: conditional
+                conditions:
+                  - condition: state
+                    entity: input_select.irrigation_schedule_mode
+                    state: Specific Days
+                card:
+                  type: glance
+                  title: 📅 Active Watering Days
+                  show_state: false
+                  columns: 7
+                  entities:
+                    - entity: input_boolean.irrigation_monday
+                      name: Mon
+                      icon: mdi:alpha-m-circle-outline
+                      tap_action:
+                        action: toggle
+                    - entity: input_boolean.irrigation_tuesday
+                      name: Tue
+                      icon: mdi:alpha-t-circle-outline
+                      tap_action:
+                        action: toggle
+                    - entity: input_boolean.irrigation_wednesday
+                      name: Wed
+                      icon: mdi:alpha-w-circle-outline
+                      tap_action:
+                        action: toggle
+                    - entity: input_boolean.irrigation_thursday
+                      name: Thu
+                      icon: mdi:alpha-t-circle-outline
+                      tap_action:
+                        action: toggle
+                    - entity: input_boolean.irrigation_friday
+                      name: Fri
+                      icon: mdi:alpha-f-circle-outline
+                      tap_action:
+                        action: toggle
+                    - entity: input_boolean.irrigation_saturday
+                      name: Sat
+                      icon: mdi:alpha-s-circle-outline
+                      tap_action:
+                        action: toggle
+                    - entity: input_boolean.irrigation_sunday
+                      name: Sun
+                      icon: mdi:alpha-s-circle-outline
+                      tap_action:
+                        action: toggle
+              - type: conditional
+                conditions:
+                  - condition: state
+                    entity: input_select.irrigation_schedule_mode
+                    state: Every Nth Day
+                card:
+                  type: entities
+                  title: 🔁 Interval Settings
+                  show_header_toggle: false
+                  entities:
+                    - entity: input_number.irrigation_day_interval
+                      name: Water Every (Days)
+                      icon: mdi:calendar-range
+                    - entity: input_number.irrigation_cycle_day
+                      name: Current Cycle Day
+                      icon: mdi:numeric-1-circle-outline
               - type: horizontal-stack
                 cards:
                   - type: button
