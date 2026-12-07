@@ -1,21 +1,26 @@
-alias: "Garden Irrigation: Daily Run & Rain Protection"
-description: "Triggers the 8-zone ESP32 cycle every evening unless precipitation threshold limits are met, or interrupts it if rain begins mid-cycle."
-mode: single
+alias: 'Garden Irrigation: Daily Run & Rain Protection'
+description: >-
+  Triggers the 8-zone ESP32 cycle every evening unless precipitation threshold
+  limits are met, or interrupts it if rain begins mid-cycle.
 triggers:
   - trigger: time
-    at: "19:30:00"
+    at: input_datetime.irrigation_start_time
     id: scheduled_time
   - trigger: numeric_state
-    entity_id: sensor.reenmeter_total_daily_rain
-    above: 5.0
+    entity_id:
+      - sensor.reenmeter_rainfall_last_24_hours
+    above: 5
     id: rain_threshold_breached
 conditions: []
 actions:
   - choose:
-      # --- PATHWAY A: SCHEDULE CHECK ---
       - conditions:
           - condition: trigger
             id: scheduled_time
+          - condition: template
+            value_template: >-
+              {% set today = now().strftime('%A') | lower %} {{
+              is_state('input_boolean.irrigation_' ~ today, 'on') }}
           - condition: numeric_state
             entity_id: sensor.rainfall_last_24_hours
             below: 5.01
@@ -23,8 +28,6 @@ actions:
           - action: button.press
             target:
               entity_id: button.garden_irrigation_controller_start_irrigation_cycle
-
-      # --- PATHWAY B: MID-CYCLE RAIN SUSPENSION ---
       - conditions:
           - condition: trigger
             id: rain_threshold_breached
@@ -33,13 +36,16 @@ actions:
               - condition: state
                 entity_id: sensor.garden_irrigation_controller_irrigation_system_state
                 state:
-                  - "Standby (Idle)"
-                  - "Standby (Cycle Complete)"
+                  - Standby (Idle)
+                  - Standby (Cycle Complete)
         sequence:
           - action: button.press
             target:
               entity_id: button.garden_irrigation_controller_suspend_abort_irrigation
           - action: notify.persistent_notification
             data:
-              title: "Irrigation Suspended"
-              message: "Rainfall exceeded 5mm during operation. Manifold shutdown command transmitted successfully."
+              title: Irrigation Suspended
+              message: >-
+                Rainfall exceeded 5mm during operation. Manifold shutdown
+                command transmitted successfully.
+mode: single

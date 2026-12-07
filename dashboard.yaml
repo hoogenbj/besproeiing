@@ -19,9 +19,55 @@ views:
                   - entity: sensor.reenmeter_total_daily_rain
                     name: Rain Measured Today
                   - type: section
+                  - entity: input_datetime.irrigation_start_time
+                    name: Scheduled Start Time
+                    icon: mdi:clock-outline
+                  - entity: automation.garden_irrigation_daily_run_rain_protection
+                    name: Daily Schedule Enabled
+                    icon: mdi:calendar-clock
                   - entity: number.garden_irrigation_controller_seasonal_adjust_percent
                     name: Seasonal Adjust Factor
                     icon: mdi:weather-sunny-alert
+              - type: glance
+                title: 📅 Active Watering Days
+                show_state: false
+                columns: 7
+                entities:
+                  - entity: input_boolean.irrigation_monday
+                    name: Mon
+                    icon: mdi:alpha-m-circle
+                    tap_action:
+                      action: toggle
+                  - entity: input_boolean.irrigation_tuesday
+                    name: Tue
+                    icon: mdi:alpha-t-circle
+                    tap_action:
+                      action: toggle
+                  - entity: input_boolean.irrigation_wednesday
+                    name: Wed
+                    icon: mdi:alpha-w-circle
+                    tap_action:
+                      action: toggle
+                  - entity: input_boolean.irrigation_thursday
+                    name: Thu
+                    icon: mdi:alpha-t-circle-outline
+                    tap_action:
+                      action: toggle
+                  - entity: input_boolean.irrigation_friday
+                    name: Fri
+                    icon: mdi:alpha-f-circle
+                    tap_action:
+                      action: toggle
+                  - entity: input_boolean.irrigation_saturday
+                    name: Sat
+                    icon: mdi:alpha-s-circle
+                    tap_action:
+                      action: toggle
+                  - entity: input_boolean.irrigation_sunday
+                    name: Sun
+                    icon: mdi:alpha-s-circle-outline
+                    tap_action:
+                      action: toggle
               - type: horizontal-stack
                 cards:
                   - type: button
