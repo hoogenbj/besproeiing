@@ -21,9 +21,8 @@ actions:
           - condition: state
             entity_id: input_select.irrigation_schedule_mode
             state: Specific Days
-          - condition: numeric_state
-            entity_id: sensor.reenmeter_rainfall_last_24_hours
-            below: 5.01
+          - condition: template
+            value_template: "{{ states('sensor.reenmeter_rainfall_last_24_hours') | float(0) < 5.01 }}"
           - condition: template
             value_template: >-
               {% set today = now().strftime('%A') | lower %}
@@ -48,9 +47,8 @@ actions:
             then:
               # Only water if below rain threshold
               - if:
-                  - condition: numeric_state
-                    entity_id: sensor.reenmeter_rainfall_last_24_hours
-                    below: 5.01
+                  - condition: template
+                    value_template: "{{ states('sensor.reenmeter_rainfall_last_24_hours') | float(0) < 5.01 }}"
                 then:
                   - action: button.press
                     target:
