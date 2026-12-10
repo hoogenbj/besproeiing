@@ -14,8 +14,28 @@ views:
                 entities:
                   - entity: sensor.garden_irrigation_controller_irrigation_system_state
                     name: Current System State
-                  - entity: sensor.garden_irrigation_controller_zone_time_remaining
-                    name: Time Left in Current Zone
+                  - type: conditional
+                    conditions:
+                      - condition: state
+                        entity: sensor.irrigation_current_zone
+                        state_not:
+                          - "Idle"
+                          - "unknown"
+                          - "unavailable"
+                    row:
+                      entity: sensor.irrigation_current_zone
+                      name: Current Zone
+                  - type: conditional
+                    conditions:
+                      - condition: state
+                        entity: sensor.garden_irrigation_controller_zone_time_remaining
+                        state_not:
+                          - "00:00"
+                          - "unknown"
+                          - "unavailable"
+                    row:
+                      entity: sensor.garden_irrigation_controller_zone_time_remaining
+                      name: Time Left in Current Zone
                   - entity: sensor.reenmeter_rainfall_last_24_hours
                     name: Rain Measured 24hrs
                   - type: section
@@ -118,47 +138,46 @@ views:
           - type: heading
             heading_style: title
           - type: entities
-            title: ⏱️ Base Zone Durations (Minutes)
-            show_header_toggle: false
-            entities:
-              - entity: number.garden_irrigation_controller_zone_1_base_duration
-                name: Zone 1 (Lawn)
-              - entity: number.garden_irrigation_controller_zone_2_base_duration
-                name: Zone 2 (Shrubs)
-              - entity: number.garden_irrigation_controller_zone_3_base_duration
-                name: Zone 3 (Drip Line)
-              - entity: number.garden_irrigation_controller_zone_4_base_duration
-                name: Zone 4 (Vegetables)
-              - entity: number.garden_irrigation_controller_zone_5_base_duration
-                name: Zone 5 (Flower Beds)
-              - entity: number.garden_irrigation_controller_zone_6_base_duration
-                name: Zone 6 (Potted Plants)
-              - entity: number.garden_irrigation_controller_zone_7_base_duration
-                name: Zone 7 (Trees)
-              - entity: number.garden_irrigation_controller_zone_8_base_duration
-                name: Zone 8 (Backyard)
-      - type: grid
-        cards:
-          - type: heading
-            heading_style: title
-          - type: entities
-            title: 🎛️ Valve Hardware Status
+            title: ⏱️ Zone Durations & Valve Status
             show_header_toggle: false
             state_color: true
             entities:
+              - entity: number.garden_irrigation_controller_zone_1_base_duration
+                name: Zone 1 (Lawn)
               - entity: switch.garden_irrigation_controller_zone_1_valve
                 name: Valve 1 Status
+              - type: divider
+              - entity: number.garden_irrigation_controller_zone_2_base_duration
+                name: Zone 2 (Shrubs)
               - entity: switch.garden_irrigation_controller_zone_2_valve
                 name: Valve 2 Status
+              - type: divider
+              - entity: number.garden_irrigation_controller_zone_3_base_duration
+                name: Zone 3 (Drip Line)
               - entity: switch.garden_irrigation_controller_zone_3_valve
                 name: Valve 3 Status
+              - type: divider
+              - entity: number.garden_irrigation_controller_zone_4_base_duration
+                name: Zone 4 (Vegetables)
               - entity: switch.garden_irrigation_controller_zone_4_valve
                 name: Valve 4 Status
+              - type: divider
+              - entity: number.garden_irrigation_controller_zone_5_base_duration
+                name: Zone 5 (Flower Beds)
               - entity: switch.garden_irrigation_controller_zone_5_valve
                 name: Valve 5 Status
+              - type: divider
+              - entity: number.garden_irrigation_controller_zone_6_base_duration
+                name: Zone 6 (Potted Plants)
               - entity: switch.garden_irrigation_controller_zone_6_valve
                 name: Valve 6 Status
+              - type: divider
+              - entity: number.garden_irrigation_controller_zone_7_base_duration
+                name: Zone 7 (Trees)
               - entity: switch.garden_irrigation_controller_zone_7_valve
                 name: Valve 7 Status
+              - type: divider
+              - entity: number.garden_irrigation_controller_zone_8_base_duration
+                name: Zone 8 (Backyard)
               - entity: switch.garden_irrigation_controller_zone_8_valve
                 name: Valve 8 Status
