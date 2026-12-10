@@ -143,41 +143,58 @@ views:
             state_color: true
             entities:
               - entity: number.garden_irrigation_controller_zone_1_base_duration
+                type: custom:multiple-entity-row
                 name: Zone 1 (Lawn)
-              - entity: switch.garden_irrigation_controller_zone_1_valve
-                name: Valve 1 Status
-              - type: divider
+                entities:
+                  - entity: switch.garden_irrigation_controller_zone_1_valve
+                    name: false
+                    toggle: true
               - entity: number.garden_irrigation_controller_zone_2_base_duration
+                type: custom:multiple-entity-row
                 name: Zone 2 (Shrubs)
-              - entity: switch.garden_irrigation_controller_zone_2_valve
-                name: Valve 2 Status
-              - type: divider
+                entities:
+                  - entity: switch.garden_irrigation_controller_zone_2_valve
+                    name: false
+                    toggle: true
               - entity: number.garden_irrigation_controller_zone_3_base_duration
+                type: custom:multiple-entity-row
                 name: Zone 3 (Drip Line)
-              - entity: switch.garden_irrigation_controller_zone_3_valve
-                name: Valve 3 Status
-              - type: divider
+                entities:
+                  - entity: switch.garden_irrigation_controller_zone_3_valve
+                    name: false
+                    toggle: true
               - entity: number.garden_irrigation_controller_zone_4_base_duration
+                type: custom:multiple-entity-row
                 name: Zone 4 (Vegetables)
-              - entity: switch.garden_irrigation_controller_zone_4_valve
-                name: Valve 4 Status
-              - type: divider
+                entities:
+                  - entity: switch.garden_irrigation_controller_zone_4_valve
+                    name: false
+                    toggle: true
               - entity: number.garden_irrigation_controller_zone_5_base_duration
+                type: custom:multiple-entity-row
                 name: Zone 5 (Flower Beds)
-              - entity: switch.garden_irrigation_controller_zone_5_valve
-                name: Valve 5 Status
-              - type: divider
+                entities:
+                  - entity: switch.garden_irrigation_controller_zone_5_valve
+                    name: false
+                    toggle: true
               - entity: number.garden_irrigation_controller_zone_6_base_duration
+                type: custom:multiple-entity-row
                 name: Zone 6 (Potted Plants)
-              - entity: switch.garden_irrigation_controller_zone_6_valve
-                name: Valve 6 Status
-              - type: divider
+                entities:
+                  - entity: switch.garden_irrigation_controller_zone_6_valve
+                    name: false
+                    toggle: true
               - entity: number.garden_irrigation_controller_zone_7_base_duration
+                type: custom:multiple-entity-row
                 name: Zone 7 (Trees)
-              - entity: switch.garden_irrigation_controller_zone_7_valve
-                name: Valve 7 Status
-              - type: divider
+                entities:
+                  - entity: switch.garden_irrigation_controller_zone_7_valve
+                    name: false
+                    toggle: true
               - entity: number.garden_irrigation_controller_zone_8_base_duration
+                type: custom:multiple-entity-row
                 name: Zone 8 (Backyard)
-              - entity: switch.garden_irrigation_controller_zone_8_valve
-                name: Valve 8 Status
+                entities:
+                  - entity: switch.garden_irrigation_controller_zone_8_valve
+                    name: false
+                    toggle: true

@@ -1,4 +1,4 @@
-alias: 'Garden Irrigation: Daily Run & Rain Protection'
+alias: "Garden Irrigation: Daily Run & Rain Protection"
 description: >-
   Triggers the 8-zone ESP32 cycle based on Specific Days or Every Nth Day
   unless precipitation limits are met, or interrupts if rain begins mid-cycle.
@@ -24,6 +24,8 @@ actions:
           - condition: template
             value_template: "{{ states('sensor.reenmeter_rainfall_last_24_hours') | float(0) < 5.01 }}"
           - condition: template
+            value_template: "{{ states('number.garden_irrigation_controller_seasonal_adjust_percent') | int(100) > 0 }}"
+          - condition: template
             value_template: >-
               {% set today = now().strftime('%A') | lower %}
               {{ is_state('input_boolean.irrigation_' ~ today, 'on') }}
@@ -45,10 +47,12 @@ actions:
                 entity_id: input_number.irrigation_cycle_day
                 below: 2 # True when Cycle Day is 1
             then:
-              # Only water if below rain threshold
+              # Only water if below rain threshold and seasonal adjust > 0%
               - if:
                   - condition: template
                     value_template: "{{ states('sensor.reenmeter_rainfall_last_24_hours') | float(0) < 5.01 }}"
+                  - condition: template
+                    value_template: "{{ states('number.garden_irrigation_controller_seasonal_adjust_percent') | int(100) > 0 }}"
                 then:
                   - action: button.press
                     target:

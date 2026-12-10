@@ -44,6 +44,21 @@ switch:
     restore_mode: ALWAYS_OFF
     interlock: &zone_interlock [valve_z1, valve_z2, valve_z3, valve_z4, valve_z5, valve_z6, valve_z7, valve_z8]
     interlock_wait_time: 100ms
+    on_turn_on:
+      - if:
+          condition:
+            lambda: 'return !id(run_irrigation_cycle).is_running();'
+          then:
+            - script.execute:
+                id: manual_zone_timer
+                zone_num: 1
+                duration_mins: !lambda 'return id(base_time_z1).state;'
+    on_turn_off:
+      - if:
+          condition:
+            lambda: 'return id(irrigation_state).state == "Zone 1 Manual";'
+          then:
+            - script.execute: stop_manual_timer
 
   - platform: gpio
     name: "Zone 2 Valve"
@@ -53,6 +68,21 @@ switch:
     restore_mode: ALWAYS_OFF
     interlock: *zone_interlock
     interlock_wait_time: 100ms
+    on_turn_on:
+      - if:
+          condition:
+            lambda: 'return !id(run_irrigation_cycle).is_running();'
+          then:
+            - script.execute:
+                id: manual_zone_timer
+                zone_num: 2
+                duration_mins: !lambda 'return id(base_time_z2).state;'
+    on_turn_off:
+      - if:
+          condition:
+            lambda: 'return id(irrigation_state).state == "Zone 2 Manual";'
+          then:
+            - script.execute: stop_manual_timer
 
   - platform: gpio
     name: "Zone 3 Valve"
@@ -62,6 +92,21 @@ switch:
     restore_mode: ALWAYS_OFF
     interlock: *zone_interlock
     interlock_wait_time: 100ms
+    on_turn_on:
+      - if:
+          condition:
+            lambda: 'return !id(run_irrigation_cycle).is_running();'
+          then:
+            - script.execute:
+                id: manual_zone_timer
+                zone_num: 3
+                duration_mins: !lambda 'return id(base_time_z3).state;'
+    on_turn_off:
+      - if:
+          condition:
+            lambda: 'return id(irrigation_state).state == "Zone 3 Manual";'
+          then:
+            - script.execute: stop_manual_timer
 
   - platform: gpio
     name: "Zone 4 Valve"
@@ -71,6 +116,21 @@ switch:
     restore_mode: ALWAYS_OFF
     interlock: *zone_interlock
     interlock_wait_time: 100ms
+    on_turn_on:
+      - if:
+          condition:
+            lambda: 'return !id(run_irrigation_cycle).is_running();'
+          then:
+            - script.execute:
+                id: manual_zone_timer
+                zone_num: 4
+                duration_mins: !lambda 'return id(base_time_z4).state;'
+    on_turn_off:
+      - if:
+          condition:
+            lambda: 'return id(irrigation_state).state == "Zone 4 Manual";'
+          then:
+            - script.execute: stop_manual_timer
 
   - platform: gpio
     name: "Zone 5 Valve"
@@ -80,6 +140,21 @@ switch:
     restore_mode: ALWAYS_OFF
     interlock: *zone_interlock
     interlock_wait_time: 100ms
+    on_turn_on:
+      - if:
+          condition:
+            lambda: 'return !id(run_irrigation_cycle).is_running();'
+          then:
+            - script.execute:
+                id: manual_zone_timer
+                zone_num: 5
+                duration_mins: !lambda 'return id(base_time_z5).state;'
+    on_turn_off:
+      - if:
+          condition:
+            lambda: 'return id(irrigation_state).state == "Zone 5 Manual";'
+          then:
+            - script.execute: stop_manual_timer
 
   - platform: gpio
     name: "Zone 6 Valve"
@@ -89,6 +164,21 @@ switch:
     restore_mode: ALWAYS_OFF
     interlock: *zone_interlock
     interlock_wait_time: 100ms
+    on_turn_on:
+      - if:
+          condition:
+            lambda: 'return !id(run_irrigation_cycle).is_running();'
+          then:
+            - script.execute:
+                id: manual_zone_timer
+                zone_num: 6
+                duration_mins: !lambda 'return id(base_time_z6).state;'
+    on_turn_off:
+      - if:
+          condition:
+            lambda: 'return id(irrigation_state).state == "Zone 6 Manual";'
+          then:
+            - script.execute: stop_manual_timer
 
   - platform: gpio
     name: "Zone 7 Valve"
@@ -98,6 +188,21 @@ switch:
     restore_mode: ALWAYS_OFF
     interlock: *zone_interlock
     interlock_wait_time: 100ms
+    on_turn_on:
+      - if:
+          condition:
+            lambda: 'return !id(run_irrigation_cycle).is_running();'
+          then:
+            - script.execute:
+                id: manual_zone_timer
+                zone_num: 7
+                duration_mins: !lambda 'return id(base_time_z7).state;'
+    on_turn_off:
+      - if:
+          condition:
+            lambda: 'return id(irrigation_state).state == "Zone 7 Manual";'
+          then:
+            - script.execute: stop_manual_timer
 
   - platform: gpio
     name: "Zone 8 Valve"
@@ -107,6 +212,21 @@ switch:
     restore_mode: ALWAYS_OFF
     interlock: *zone_interlock
     interlock_wait_time: 100ms
+    on_turn_on:
+      - if:
+          condition:
+            lambda: 'return !id(run_irrigation_cycle).is_running();'
+          then:
+            - script.execute:
+                id: manual_zone_timer
+                zone_num: 8
+                duration_mins: !lambda 'return id(base_time_z8).state;'
+    on_turn_off:
+      - if:
+          condition:
+            lambda: 'return id(irrigation_state).state == "Zone 8 Manual";'
+          then:
+            - script.execute: stop_manual_timer
 
 # ----------------------------------------------------------------------
 # 2. HOME ASSISTANT TUNING ENTITIES & SENSORS
@@ -233,9 +353,45 @@ interval:
             - lambda: 'id(zone_seconds_left) -= 1;'
 
 script:
+  - id: manual_zone_timer
+    mode: restart
+    parameters:
+      zone_num: int
+      duration_mins: float
+    then:
+      - text_sensor.template.publish:
+          id: irrigation_state
+          state: !lambda |-
+            char buf[24];
+            snprintf(buf, sizeof(buf), "Zone %d Manual", zone_num);
+            return {buf};
+      - lambda: |-
+          id(zone_seconds_left) = (int)(duration_mins * 60.0 * (id(seasonal_percentage).state / 100.0));
+      - delay: !lambda |-
+          return id(zone_seconds_left) * 1000;
+      - switch.turn_off: valve_z1
+      - switch.turn_off: valve_z2
+      - switch.turn_off: valve_z3
+      - switch.turn_off: valve_z4
+      - switch.turn_off: valve_z5
+      - switch.turn_off: valve_z6
+      - switch.turn_off: valve_z7
+      - switch.turn_off: valve_z8
+
+  - id: stop_manual_timer
+    mode: restart
+    then:
+      - script.stop: manual_zone_timer
+      - lambda: 'id(zone_seconds_left) = 0;'
+      - text_sensor.template.publish:
+          id: irrigation_state
+          state: "Standby (Idle)"
+
   - id: global_shutdown
     mode: restart
     then:
+      - script.stop: manual_zone_timer
+      - script.stop: run_irrigation_cycle
       - lambda: 'id(zone_seconds_left) = 0;'
       - text_sensor.template.publish:
           id: irrigation_state
@@ -248,12 +404,12 @@ script:
       - switch.turn_off: valve_z6
       - switch.turn_off: valve_z7
       - switch.turn_off: valve_z8
-      - script.stop: run_irrigation_cycle
 
   - id: run_irrigation_cycle
     mode: queued
     max_runs: 1
     then:
+      - script.stop: manual_zone_timer
       - text_sensor.template.publish:
           id: irrigation_state
           state: "Calculating Scaled Durations"
