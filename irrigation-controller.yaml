@@ -16,6 +16,7 @@ esp32:
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
+  power_save_mode: none
   ap:
     ssid: Irrigation Fallback Hotspot
     password: "Ls72ri7NoBJS"
@@ -27,6 +28,9 @@ api:
 ota:
   - platform: esphome
     encryption:
+
+logger:
+  level: INFO
 
 # ----------------------------------------------------------------------
 # 1. HARDWARE OUTPUT DEFINITIONS (ACTIVE-HIGH RELAYS)
