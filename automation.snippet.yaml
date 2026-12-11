@@ -1,7 +1,7 @@
-alias: "Garden Irrigation: Daily Run & Rain Protection"
+alias: 'Garden Irrigation: Daily Run & Rain Protection'
 description: >-
   Triggers the 8-zone ESP32 cycle based on Specific Days or Every Nth Day
-  unless precipitation limits are met, or interrupts if rain begins mid-cycle.
+  with dynamic agronomic rain-skip delays, or interrupts if rain begins mid-cycle.
 triggers:
   - trigger: time
     at: input_datetime.irrigation_start_time
@@ -13,8 +13,31 @@ triggers:
     id: rain_threshold_breached
 conditions: []
 actions:
+  - variables:
+      rain_mm: "{{ states('sensor.reenmeter_rainfall_last_24_hours') | float(0) }}"
+      # Cap effective root-zone storage at 25mm; divide by ~5mm/day summer water loss (1 to 5 skip days)
+      capped_rain: "{{ [rain_mm, 25.0] | min }}"
+      rain_skip_days: "{{ (capped_rain / 5.0) | round(0, 'floor') | int }}"
+      current_cycle_day: "{{ states('input_number.irrigation_cycle_day') | int(1) }}"
+
   - choose:
-      # 1. SPECIFIC DAYS MODE
+      # 1. DYNAMIC RAIN DELAY CHECK (Runs first at scheduled time if >= 5mm rain fell)
+      - conditions:
+          - condition: trigger
+            id: scheduled_time
+          - condition: template
+            value_template: "{{ rain_skip_days >= 1 }}"
+        sequence:
+          - variables:
+              # Push cycle_day forward so today + (rain_skip_days - 1) future days are skipped
+              target_cycle_day: "{{ [current_cycle_day - 1, rain_skip_days] | max }}"
+          - action: input_number.set_value
+            target:
+              entity_id: input_number.irrigation_cycle_day
+            data:
+              value: "{{ [target_cycle_day, 1] | max }}"
+
+      # 2. SPECIFIC DAYS MODE (Dry weather & any prior rain delay has cleared)
       - conditions:
           - condition: trigger
             id: scheduled_time
@@ -22,19 +45,29 @@ actions:
             entity_id: input_select.irrigation_schedule_mode
             state: Specific Days
           - condition: template
-            value_template: "{{ states('sensor.reenmeter_rainfall_last_24_hours') | float(0) < 5.01 }}"
-          - condition: template
             value_template: "{{ states('number.garden_irrigation_controller_seasonal_adjust_percent') | int(100) > 0 }}"
-          - condition: template
-            value_template: >-
-              {% set today = now().strftime('%A') | lower %}
-              {{ is_state('input_boolean.irrigation_' ~ today, 'on') }}
         sequence:
-          - action: button.press
-            target:
-              entity_id: button.garden_irrigation_controller_start_irrigation_cycle
+          - if:
+              - condition: numeric_state
+                entity_id: input_number.irrigation_cycle_day
+                below: 2 # True when no multi-day rain skip is active (cycle_day == 1)
+            then:
+              - if:
+                  - condition: template
+                    value_template: >-
+                      {% set today = now().strftime('%A') | lower %}
+                      {{ is_state('input_boolean.irrigation_' ~ today, 'on') }}
+                then:
+                  - action: button.press
+                    target:
+                      entity_id: button.garden_irrigation_controller_start_irrigation_cycle
+            else:
+              # Count down active multi-day rain skip
+              - action: input_number.decrement
+                target:
+                  entity_id: input_number.irrigation_cycle_day
 
-      # 2. EVERY NTH DAY MODE (Runs at scheduled time to advance/reset cycle)
+      # 3. EVERY NTH DAY MODE (Dry weather)
       - conditions:
           - condition: trigger
             id: scheduled_time
@@ -47,10 +80,7 @@ actions:
                 entity_id: input_number.irrigation_cycle_day
                 below: 2 # True when Cycle Day is 1
             then:
-              # Only water if below rain threshold and seasonal adjust > 0%
               - if:
-                  - condition: template
-                    value_template: "{{ states('sensor.reenmeter_rainfall_last_24_hours') | float(0) < 5.01 }}"
                   - condition: template
                     value_template: "{{ states('number.garden_irrigation_controller_seasonal_adjust_percent') | int(100) > 0 }}"
                 then:
@@ -69,7 +99,7 @@ actions:
                 target:
                   entity_id: input_number.irrigation_cycle_day
 
-      # 3. MID-CYCLE RAIN INTERRUPT
+      # 4. MID-CYCLE RAIN INTERRUPT
       - conditions:
           - condition: trigger
             id: rain_threshold_breached

@@ -8,12 +8,12 @@ views:
           - type: vertical-stack
             cards:
               - type: entities
-                title: 🌦️ Irrigation Controller
+                title: 🌦️ Besproeiing Beheerder
                 show_header_toggle: false
                 state_color: true
                 entities:
                   - entity: sensor.garden_irrigation_controller_irrigation_system_state
-                    name: Current System State
+                    name: Huidige Status
                   - type: conditional
                     conditions:
                       - condition: state
@@ -24,7 +24,7 @@ views:
                           - "unavailable"
                     row:
                       entity: sensor.irrigation_current_zone
-                      name: Current Zone
+                      name: Huidige Sone
                   - type: conditional
                     conditions:
                       - condition: state
@@ -35,21 +35,21 @@ views:
                           - "unavailable"
                     row:
                       entity: sensor.garden_irrigation_controller_zone_time_remaining
-                      name: Time Left in Current Zone
+                      name: Oorblywende Tyd In Sone
                   - entity: sensor.reenmeter_rainfall_last_24_hours
-                    name: Rain Measured 24hrs
+                    name: Reën Afgelope 24 uur
                   - type: section
                   - entity: input_select.irrigation_schedule_mode
-                    name: Schedule Mode
+                    name: Tipe Skedule
                     icon: mdi:calendar-sync
                   - entity: input_datetime.irrigation_start_time
-                    name: Scheduled Start Time
+                    name: Skedule Begin Tyd
                     icon: mdi:clock-outline
                   - entity: automation.garden_irrigation_daily_run_rain_protection
-                    name: Daily Schedule Enabled
+                    name: Skakelaar vir Skedule
                     icon: mdi:calendar-clock
                   - entity: number.garden_irrigation_controller_seasonal_adjust_percent
-                    name: Seasonal Adjust Factor
+                    name: Seisoenale Aanpassing Faktor
                     icon: mdi:weather-sunny-alert
               - type: conditional
                 conditions:
@@ -58,42 +58,42 @@ views:
                     state: Specific Days
                 card:
                   type: glance
-                  title: 📅 Active Watering Days
+                  title: 📅 Aktiewe Besproeiing Dae
                   show_state: false
                   columns: 7
                   entities:
                     - entity: input_boolean.irrigation_monday
-                      name: Mon
+                      name: Ma
                       icon: mdi:alpha-m-circle-outline
                       tap_action:
                         action: toggle
                     - entity: input_boolean.irrigation_tuesday
-                      name: Tue
+                      name: Di
                       icon: mdi:alpha-t-circle-outline
                       tap_action:
                         action: toggle
                     - entity: input_boolean.irrigation_wednesday
-                      name: Wed
+                      name: Wo
                       icon: mdi:alpha-w-circle-outline
                       tap_action:
                         action: toggle
                     - entity: input_boolean.irrigation_thursday
-                      name: Thu
+                      name: Do
                       icon: mdi:alpha-t-circle-outline
                       tap_action:
                         action: toggle
                     - entity: input_boolean.irrigation_friday
-                      name: Fri
+                      name: Vr
                       icon: mdi:alpha-f-circle-outline
                       tap_action:
                         action: toggle
                     - entity: input_boolean.irrigation_saturday
-                      name: Sat
+                      name: Sa
                       icon: mdi:alpha-s-circle-outline
                       tap_action:
                         action: toggle
                     - entity: input_boolean.irrigation_sunday
-                      name: Sun
+                      name: So
                       icon: mdi:alpha-s-circle-outline
                       tap_action:
                         action: toggle
@@ -104,20 +104,20 @@ views:
                     state: Every Nth Day
                 card:
                   type: entities
-                  title: 🔁 Interval Settings
+                  title: 🔁 Herhaling Siklus Verstellings
                   show_header_toggle: false
                   entities:
                     - entity: input_number.irrigation_day_interval
-                      name: Water Every (Days)
+                      name: Besproei Elke Soveel Dae
                       icon: mdi:calendar-range
                     - entity: input_number.irrigation_cycle_day
-                      name: Current Cycle Day
+                      name: Huidige Dag in Siklus
                       icon: mdi:numeric-1-circle-outline
               - type: horizontal-stack
                 cards:
                   - type: button
                     entity: button.garden_irrigation_controller_start_irrigation_cycle
-                    name: Start Cycle
+                    name: Begin Siklus
                     icon: mdi:play-circle
                     tap_action:
                       action: perform-action
@@ -126,7 +126,7 @@ views:
                         entity_id: button.garden_irrigation_controller_start_irrigation_cycle
                   - type: button
                     entity: button.garden_irrigation_controller_suspend_abort_irrigation
-                    name: Suspend / Abort
+                    name: Stop / Onderbreek
                     icon: mdi:stop-circle
                     tap_action:
                       action: perform-action
@@ -138,62 +138,62 @@ views:
           - type: heading
             heading_style: title
           - type: entities
-            title: ⏱️ Zone Durations & Valve Status
+            title: ⏱️ Sone Verstellings & Klep Beheer
             show_header_toggle: false
             state_color: true
             entities:
               - entity: number.garden_irrigation_controller_zone_1_base_duration
                 type: custom:multiple-entity-row
-                name: Zone 1 (Lawn)
+                name: "Sone 1 mikro's en gras by voëlbad"
                 entities:
                   - entity: switch.garden_irrigation_controller_zone_1_valve
                     name: false
                     toggle: true
               - entity: number.garden_irrigation_controller_zone_2_base_duration
                 type: custom:multiple-entity-row
-                name: Zone 2 (Shrubs)
+                name: "Sone 2 mikro's en gras by kamers"
                 entities:
                   - entity: switch.garden_irrigation_controller_zone_2_valve
                     name: false
                     toggle: true
               - entity: number.garden_irrigation_controller_zone_3_base_duration
                 type: custom:multiple-entity-row
-                name: Zone 3 (Drip Line)
+                name: "Sone 3 gras by Wendy huis"
                 entities:
                   - entity: switch.garden_irrigation_controller_zone_3_valve
                     name: false
                     toggle: true
               - entity: number.garden_irrigation_controller_zone_4_base_duration
                 type: custom:multiple-entity-row
-                name: Zone 4 (Vegetables)
+                name: "Sone 4 gras en bedding voor"
                 entities:
                   - entity: switch.garden_irrigation_controller_zone_4_valve
                     name: false
                     toggle: true
               - entity: number.garden_irrigation_controller_zone_5_base_duration
                 type: custom:multiple-entity-row
-                name: Zone 5 (Flower Beds)
+                name: "Sone 5 sypaadjie voor"
                 entities:
                   - entity: switch.garden_irrigation_controller_zone_5_valve
                     name: false
                     toggle: true
               - entity: number.garden_irrigation_controller_zone_6_base_duration
                 type: custom:multiple-entity-row
-                name: Zone 6 (Potted Plants)
+                name: "Sone 6 gereserveer"
                 entities:
                   - entity: switch.garden_irrigation_controller_zone_6_valve
                     name: false
                     toggle: true
               - entity: number.garden_irrigation_controller_zone_7_base_duration
                 type: custom:multiple-entity-row
-                name: Zone 7 (Trees)
+                name: "Sone 7 gereserveer"
                 entities:
                   - entity: switch.garden_irrigation_controller_zone_7_valve
                     name: false
                     toggle: true
               - entity: number.garden_irrigation_controller_zone_8_base_duration
                 type: custom:multiple-entity-row
-                name: Zone 8 (Backyard)
+                name: "Sone 8 gereserveer"
                 entities:
                   - entity: switch.garden_irrigation_controller_zone_8_valve
                     name: false
