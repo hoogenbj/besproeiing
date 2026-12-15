@@ -49,6 +49,9 @@ views:
                   - entity: number.garden_irrigation_controller_seasonal_adjust_percent
                     name: Seisoenale Aanpassing Faktor
                     icon: mdi:weather-sunny-alert
+                  - entity: number.garden_irrigation_controller_max_zone_safety_timeout_mins
+                    name: Maksimum Sone Tyd (Min)
+                    icon: mdi:shield-alert-outline
               - type: conditional
                 conditions:
                   - condition: state
