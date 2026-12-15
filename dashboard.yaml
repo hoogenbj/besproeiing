@@ -38,6 +38,7 @@ views:
                       name: Oorblywende Tyd In Sone
                   - entity: sensor.reenmeter_rainfall_last_24_hours
                     name: Reën Afgelope 24 uur
+                    icon: mdi:weather-pouring
                   - type: section
                   - entity: input_select.irrigation_schedule_mode
                     name: Tipe Skedule
@@ -45,9 +46,6 @@ views:
                   - entity: input_datetime.irrigation_start_time
                     name: Skedule Begin Tyd
                     icon: mdi:clock-outline
-                  - entity: automation.garden_irrigation_daily_run_rain_protection
-                    name: Skakelaar vir Skedule
-                    icon: mdi:calendar-clock
                   - entity: number.garden_irrigation_controller_seasonal_adjust_percent
                     name: Seisoenale Aanpassing Faktor
                     icon: mdi:weather-sunny-alert
