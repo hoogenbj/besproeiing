@@ -22,7 +22,7 @@ wifi:
   power_save_mode: none
   ap:
     ssid: Irrigation Fallback Hotspot
-    password: "Ls72ri7NoBJS"
+    password: !secret garden_irrigation_controller__hotspot_fallback_password
 
 api:
   encryption:
@@ -572,7 +572,7 @@ button:
       - script.execute: run_irrigation_cycle
 
   - platform: template
-    name: "Suspend / Abort Irrigation"
+    name: "Suspend ⁄ Abort Irrigation"
     icon: "mdi:stop-circle-outline"
     on_press:
       - script.execute: global_shutdown

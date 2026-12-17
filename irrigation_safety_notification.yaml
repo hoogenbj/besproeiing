@@ -1,0 +1,21 @@
+alias: "Besproeiing Veiligheidstyd Waarskuwing"
+description: "Stuur 'n selfoon kennisgewing as die besproeiing beheerder se maksimum sone veiligheidstyd bereik is."
+mode: single
+triggers:
+  - trigger: state
+    entity_id: sensor.garden_irrigation_controller_irrigation_system_state
+    to: "FAULT: Safety Timeout Cutoff"
+conditions: []
+actions:
+  - action: notify.notify
+    data:
+      title: "🚨 Besproeiing Noodstop Geaktiveer"
+      message: >-
+        'n Besproeiingsone het die maksimum veiligheidstyd ({{
+        states('number.garden_irrigation_controller_max_zone_safety_timeout_mins')
+        }} min) oorskry. Alle kleppe is outomaties afgeskakel.
+      data:
+        tag: irrigation_safety_fault
+        importance: high
+        ttl: 0
+        priority: high

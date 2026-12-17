@@ -109,10 +109,10 @@ views:
                   show_header_toggle: false
                   entities:
                     - entity: input_number.irrigation_day_interval
-                      name: Besproei Elke Soveel Dae
+                      name: Elke Soveel Dae
                       icon: mdi:calendar-range
                     - entity: input_number.irrigation_cycle_day
-                      name: Huidige Dag in Siklus
+                      name: Huidige Dag
                       icon: mdi:numeric-1-circle-outline
               - type: horizontal-stack
                 cards:
